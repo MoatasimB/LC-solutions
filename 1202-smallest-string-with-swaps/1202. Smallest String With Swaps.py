@@ -1,35 +1,40 @@
 class Solution:
-    def smallestStringWithSwaps(self, s: str, pairs: List[List[int]]) -> str:
+    def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:
         
-        s = list(s)
-        graph = defaultdict(list)
+        graph = {i: [] for i in range(len(s))}
+        for a, b in pairs:
+            graph[a].append(b)
+            graph[b].append(a)
+        
+        comps = defaultdict(list)
+        letters = defaultdict(list)
 
-        for x, y in pairs:
-            graph[x].append(y)
-            graph[y].append(x)
-        
-        
-
+        #all the letters in the connected component can be changed
+        ID = 0
+        seen = set()
         def dfs(node):
-            curr.append(s[node])
-            curr_idx.append(node)
             for nei in graph[node]:
                 if nei not in seen:
                     seen.add(nei)
+                    comps[ID].append(nei)
+                    letters[ID].append(s[nei])
                     dfs(nei)
-            
-        seen = set()
-        for x, y in pairs:
-            curr = []
-            curr_idx = []
-            if x not in seen:
-                seen.add(x)
-                dfs(x)
-            
-                if curr:
-                    curr.sort()
-                    curr_idx.sort()
-                    for i in range(len(curr)):
-                        s[curr_idx[i]] = curr[i]
+        for node in graph:
+            if node not in seen:
+                seen.add(node)
+                comps[ID].append(node)
+                letters[ID].append(s[node])
+                dfs(node)
+                ID += 1
         
-        return "".join(s)
+
+        for key, value in letters.items():
+            value.sort()
+        
+        list_s = list(s)
+        for key, value in comps.items():
+            value.sort()
+            for i in range(len(value)):
+                list_s[value[i]] = letters[key][i]
+        return "".join(list_s)
+        
